@@ -1,0 +1,14 @@
+clc; clear; close all;
+t = 0:0.0001:0.5; u = t;
+kp = 12.64; Td = 0.11;
+A = [0, 1, 0; 0, -8.3, 32; 0, -0.47, -238];
+B = [0; 0; 492];
+C = [1, 0, 0]; D = 0;
+sys = ss(A, B, C, D); Wp = tf(sys);
+Wc1 = tf(kp*[Td, 1], 1);
+Wo1 = Wp * Wc1;
+W1_close = zpk(minreal(Wo1 / (1 + Wo1)));
+W1_err   = zpk(minreal(1   / (1 + Wo1)));
+figure(1); bode(Wp,'r', Wo1,'b'); grid on;
+figure(2); step(W1_close);        grid on;
+figure(3); lsim(W1_err, u, t);    grid on;

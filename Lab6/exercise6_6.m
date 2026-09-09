@@ -1,0 +1,15 @@
+clc; clear; close all;
+t = 0:0.001:0.2; u = t;
+K = 12.65; Tau = 0.115; N = 35;
+A = [0, 1, 0; 0, -8.3, 32; 0, -0.47, -238];
+B = [0; 0; 492];
+C = [1, 0, 0]; D = 0;
+sys = ss(A, B, C, D);
+Wp = tf(sys);
+Wc2 = tf(K*[Tau, 1], [Tau/N, 1]);
+Wo2 = Wp * Wc2;
+W2_close = zpk(minreal(Wo2 / (1 + Wo2)));
+W2_err   = zpk(minreal(1   / (1 + Wo2)));
+figure(1); bode(Wp,'r', Wo2,'b'); grid on;
+figure(2); step(W2_close);        grid on;
+figure(3); lsim(W2_err, u, t);    grid on;
