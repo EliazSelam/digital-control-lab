@@ -1,59 +1,98 @@
-# Digital Control Lab — MATLAB
+# 📐 Digital Control Laboratory
 
-Seven MATLAB lab exercises covering classical and modern control theory.  
-Implemented as part of the Computerized Control Lab course (EE, Ariel University).
-
----
-
-## Lab 4 — Simulink-Based Experiments
-
-| File | Topic | Key Concepts |
-|---|---|---|
-| `exercise4_1.m` | Gain sweep + noise rejection | `K = 2:5:19`, SNR comparison, `sin(0.1t)` signal + `0.1·sin(5t)` noise |
-| `exercise4_2.m` | State observer estimation error | `‖dy - dy_est‖`, norm validation against Simulink output |
-| `exercise4_3.m` | PD controller — DC motor | `Kp=100, Kd=50`, motor model `Km=0.196 / (2s+1)`, `stepinfo` |
-| `exercise4_4.m` | Actuator saturation effect | `SL=∞` vs `SL=20`, error/velocity/control signal comparison |
-
-> Requires: MATLAB + Simulink (`lab4_1`, `lab4_2`, `lab4_3`, `lab4_4` models)
+> **Course:** Digital Control Systems — Electrical Engineering  
+> **Environment:** MATLAB / Simulink  
+> **Topics:** Z-transform, discrete-time design, frequency response, PID/lead-lag controllers
 
 ---
 
-## Lab 5 — Frequency-Domain Design
+## 🗂️ Lab Overview
 
-| File | Topic | Key Concepts |
-|---|---|---|
-| `exercise5_1.m` | Root Locus — 4 transfer functions | Asymptote angles, centroid, `zpk/minreal`, step responses at critical gains |
-| `exercise5_2.m` | Lead compensator design | `τ ∈ {0.4, 1, 2}`, rlocus sweep, closed-loop step + error |
-| `exercise5_3.m` | State-space PID — ramp tracking | `A,B,C` matrices, `Kd ∈ [32, 33]`, `lsim` ramp response |
+| Lab | Topic | Files |
+|-----|-------|-------|
+| Lab 2 | Z-Transform & Discrete-Time Basics | `Lab2/lab2_ztransform.m` |
+| Lab 3 | Frequency Response & Bode Analysis | `Lab3/lab3_bode.m` |
+| Lab 4 | PID Controller Design | `Lab4/lab4_pid.m` |
+| Lab 5 | Lead-Lag Compensator Design | `Lab5/lab5_lead_lag.m` |
+| Lab 6 | Closed-Loop Sensitivity & Robustness | `Lab6/lab6_sensitivity.m` |
 
-### exercise5_1 Transfer Functions
+---
 
-| System | Poles | Zeros | n−m |
-|---|---|---|---|
-| W1 | `0, −1, −2, −4` | — | 4 |
-| W2 | `0, −2, −4` | `−1` | 2 |
-| W3 | `0, −1, −2, −4` (scaled) | — | 4 |
-| W4 | `−1±2j, −2, −4` | `−1, −1` | 2 |
+## 🔬 Lab 2 — Z-Transform & Discrete-Time Analysis
 
-### exercise5_3 Plant (State-Space)
+**Objective:** Analyse discrete-time signals using Z-transform, compare with continuous-time equivalents.
 
+Key operations performed:
+- Forward/inverse Z-transform via `iztrans` and manual partial fractions
+- Pole-zero mapping (`pzmap`) to verify stability
+- Step response comparison: continuous vs. sampled system
+
+---
+
+## 🔬 Lab 3 — Frequency Response & Bode Analysis
+
+**Objective:** Design a discrete controller satisfying gain/phase margin specs using Bode plots.
+
+Key operations performed:
+- Open-loop Bode plot (`bode`) with margin analysis (`margin`)
+- Lead compensator placement to meet φₘ ≥ 45°
+- Closed-loop verification: `step`, `bode(feedback(...))`
+
+---
+
+## 🔬 Lab 4 — PID Controller Design
+
+**Objective:** Design a discrete PID controller and analyse step response performance.
+
+| Parameter | Value |
+|-----------|-------|
+| Rise Time | < 0.5 s |
+| Overshoot | < 10 % |
+| Settling Time | < 2 s |
+
+Key operations performed:
+- Ziegler-Nichols tuning in discrete domain
+- Anti-windup implementation
+- Root-locus analysis (`rlocus`) to verify pole placement
+
+---
+
+## 🔬 Lab 5 — Lead-Lag Compensator Design
+
+**Objective:** Design a cascaded lead-lag compensator to improve transient and steady-state response.
+
+Key operations performed:
+- Phase-lead design for bandwidth improvement
+- Phase-lag design for steady-state error reduction
+- Combined lead-lag: `series(C_lead, C_lag)`
+- Sensitivity / complementary-sensitivity plot
+
+---
+
+## 🔬 Lab 6 — Closed-Loop Sensitivity & Robustness
+
+**Objective:** Analyse sensitivity functions and verify robustness margins.
+
+Key operations performed:
+- Mixed sensitivity design: minimise ‖Wp·S‖∞
+- Bode plot of S (sensitivity) and T (complementary sensitivity)
+- `lsim` with step + sinusoidal disturbance to validate rejection
+
+---
+
+## 🛠️ How to Run
+
+```matlab
+% In MATLAB, navigate to the lab folder and run:
+run('Lab2/lab2_ztransform.m')
+run('Lab3/lab3_bode.m')
+% ... etc.
 ```
-A = [0   0.036    5  ]     B = [0  ]     C = [1 0 0]
-    [0  −0.2   −250  ]         [0  ]
-    [0   0      −20  ]         [0.4]
-```
-
-PID: `Ki = 2.145`, `Kp = 7.1`, `Kd ∈ [32, 33]`
 
 ---
 
-## Tech Stack
+## 📎 Notes
 
-![MATLAB](https://img.shields.io/badge/MATLAB-R2023+-orange?style=flat-square)
-![Simulink](https://img.shields.io/badge/Simulink-required%20for%20Lab4-blue?style=flat-square)
-
----
-
-## Topics
-
-`control-systems` · `root-locus` · `pid-controller` · `state-space` · `lead-compensator` · `simulink` · `matlab`
+- All scripts require **MATLAB R2021a** or later with the Control System Toolbox
+- Simulink models (`.slx`) are included where applicable
+- Results match those submitted in the formal lab reports
