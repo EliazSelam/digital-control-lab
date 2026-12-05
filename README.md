@@ -1,8 +1,8 @@
-# 📐 Digital Control Laboratory
+# 📐 Control Systems Lab
 
-> **Course:** Digital Control Systems — Electrical Engineering  
-> **Environment:** MATLAB / Simulink  
-> **Topics:** Z-transform, discrete-time design, frequency response, PID/lead-lag controllers
+**`MATLAB`** &nbsp;|&nbsp; **`Simulink`** &nbsp;|&nbsp; **`Control System Toolbox`**
+
+Lab exercises in classical control: time-domain response, PD/PID tuning, root locus, lead compensation and Nyquist stability. Every script below is in this repository and is described from its code.
 
 ---
 
@@ -10,89 +10,55 @@
 
 | Lab | Topic | Files |
 |-----|-------|-------|
-| Lab 2 | Z-Transform & Discrete-Time Basics | `Lab2/lab2_ztransform.m` |
-| Lab 3 | Frequency Response & Bode Analysis | `Lab3/lab3_bode.m` |
-| Lab 4 | PID Controller Design | `Lab4/lab4_pid.m` |
-| Lab 5 | Lead-Lag Compensator Design | `Lab5/lab5_lead_lag.m` |
-| Lab 6 | Closed-Loop Sensitivity & Robustness | `Lab6/lab6_sensitivity.m` |
+| Lab 2 | Second-order step response | `exercise2_2.m` · `exercise2_4.m` · `exercise2_6.m` · `exercise2_8.m` |
+| Lab 3 | Added zeros and poles · PD and PID tuning | `exercise3_1.m` · `exercise3_2.m` · `exercise3_3.m` · `exercise3_5.m` |
+| Lab 4 | Simulink: noisy input, derivative estimate, PD motor control, saturation | `exercise4_1.m` – `exercise4_4.m` |
+| Lab 5 | Root locus · lead compensator · PID on a DC-motor model | `exercise5_1.m` · `exercise5_2.m` · `exercise5_3.m` |
+| Lab 6 | Nyquist and Bode stability · PD vs. lead for ramp tracking | `exercise6_1.m` – `exercise6_6.m` |
 
 ---
 
-## 🔬 Lab 2 — Z-Transform & Discrete-Time Analysis
+## 🔬 Lab 2 — Second-Order Step Response
 
-**Objective:** Analyse discrete-time signals using Z-transform, compare with continuous-time equivalents.
+- Overdamped systems from two time constants: T₂ = 0.1 vs. T₂ = 0.99 (T₁ = 1), with the 99% line
+- Underdamped response in closed form: ξ = 0.5 vs. ξ = 0.707, with the ±1% band
+- The same responses from `tf` products, and a damping sweep ξ ∈ {0.2, 0.5, 0.7, 1}
 
-Key operations performed:
-- Forward/inverse Z-transform via `iztrans` and manual partial fractions
-- Pole-zero mapping (`pzmap`) to verify stability
-- Step response comparison: continuous vs. sampled system
+## 🔬 Lab 3 — Added Zeros and Poles · PD and PID
 
----
+- **Added zero** (τ_N ∈ {0, 0.1, 0.5, 0.707, 1, 1.2}) and **added pole** (τ_A ∈ {0, 0.5, 1, 2}): step, sine and ramp responses
+- **PD** on a second-order plant (T₁ = 25, T₂ = 5, gain 1.6): Kp = 11.875, Kd swept 8.2–8.6
+- **PID** on a 3-state state-space plant: Kp = 7.1, Ki = 2.145, Kd swept 32–33
 
-## 🔬 Lab 3 — Frequency Response & Bode Analysis
+## 🔬 Lab 4 — Simulink Experiments
 
-**Objective:** Design a discrete controller satisfying gain/phase margin specs using Bode plots.
+- Gain sweep K ∈ {2, 7, 12, 17} on a slow sine with added sine noise
+- Derivative estimate of a noisy signal, with its RMS error
+- PD control of a DC motor (Km = 0.196, Tm = 2, Kp = 100, Kd = 50): error and tracking
+- The same loop with an actuator limit: no saturation vs. SL = 20
 
-Key operations performed:
-- Open-loop Bode plot (`bode`) with margin analysis (`margin`)
-- Lead compensator placement to meet φₘ ≥ 45°
-- Closed-loop verification: `step`, `bode(feedback(...))`
+> The scripts call Simulink models (`lab4_1` … `lab4_4`) that are not included in this repository.
 
----
+## 🔬 Lab 5 — Root Locus and Lead Compensation
 
-## 🔬 Lab 4 — PID Controller Design
+- Root locus of four plants (W1–W4): asymptote angles and centroid, closed-loop steps at selected gains
+- Lead compensator on a third-order plant: τ ∈ {0.4, 1, 2} compared on the root locus; τ ≈ 1 selected
+- PID on a DC-motor state-space model (Quanser SRV02): Kp = 7.1, Ki = 2.145, Kd swept 32–33
 
-**Objective:** Design a discrete PID controller and analyse step response performance.
+## 🔬 Lab 6 — Nyquist Stability and Ramp Tracking
 
-| Parameter | Value |
-|-----------|-------|
-| Rise Time | < 0.5 s |
-| Overshoot | < 10 % |
-| Settling Time | < 2 s |
-
-Key operations performed:
-- Ziegler-Nichols tuning in discrete domain
-- Anti-windup implementation
-- Root-locus analysis (`rlocus`) to verify pole placement
-
----
-
-## 🔬 Lab 5 — Lead-Lag Compensator Design
-
-**Objective:** Design a cascaded lead-lag compensator to improve transient and steady-state response.
-
-Key operations performed:
-- Phase-lead design for bandwidth improvement
-- Phase-lag design for steady-state error reduction
-- Combined lead-lag: `series(C_lead, C_lag)`
-- Sensitivity / complementary-sensitivity plot
-
----
-
-## 🔬 Lab 6 — Closed-Loop Sensitivity & Robustness
-
-**Objective:** Analyse sensitivity functions and verify robustness margins.
-
-Key operations performed:
-- Mixed sensitivity design: minimise ‖Wp·S‖∞
-- Bode plot of S (sensitivity) and T (complementary sensitivity)
-- `lsim` with step + sinusoidal disturbance to validate rejection
+- Nyquist and Bode for four plants: three stable poles, an integrator, an unstable (RHP) pole, and complex poles with an RHP pair
+- For each: the critical gain Kc (34.67, 14.96, 6.38, 2.37) and closed-loop steps at 0.5·Kc, 0.8·Kc and 1.5·Kc
+- Ramp tracking on a 3-state plant: PD (Kp = 12.64, Td = 0.11) vs. lead (K = 12.65, τ = 0.115, N = 35), error via `lsim`
 
 ---
 
 ## 🛠️ How to Run
 
 ```matlab
-% In MATLAB, navigate to the lab folder and run:
-run('Lab2/lab2_ztransform.m')
-run('Lab3/lab3_bode.m')
-% ... etc.
+% From the repository root, for example:
+run('Lab5/exercise5_1.m')
+run('Lab6/exercise6_1.m')
 ```
 
----
-
-## 📎 Notes
-
-- All scripts require **MATLAB R2021a** or later with the Control System Toolbox
-- Simulink models (`.slx`) are included where applicable
-- Results match those submitted in the formal lab reports
+Requires MATLAB with the Control System Toolbox. Lab 4 also needs Simulink and its models.
